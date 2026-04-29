@@ -4,6 +4,7 @@ from detector import AnomalyDetector
 from blocker import IPBlocker
 from monitor import stream_logs
 from slack_notifier import send_slack_message
+from metrics_server import start_metrics_server, METRICS
 
 import json
 import time
@@ -14,6 +15,9 @@ def main():
     baseline = BaselineEngine()
     detector = AnomalyDetector()
     blocker = IPBlocker()
+
+    
+    start_metrics_server()
 
     print("Starting detection + blocking test...\n")
 
@@ -52,6 +56,12 @@ def main():
         # GLOBAL DETECTION
         # ------------------------
         global_rate = window.get_global_rate()
+
+    
+        METRICS["global_rate"] = global_rate
+        METRICS["mean"] = mean
+        METRICS["stddev"] = stddev
+        METRICS["blocked_ips"] = len(blocker.banned_ips)
 
         global_anomaly, reason, value = detector.is_anomalous(
             global_rate, mean, stddev

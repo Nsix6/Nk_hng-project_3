@@ -26,10 +26,19 @@ services:
     networks:
       - hng-network
 
+  detector:
+    build: ./detector
+    container_name: detector
+    restart: always
+    volumes:
+      - ./nginx/logs:/app/nginx/logs   # ✅ critical for log access
+    depends_on:
+      - nginx
+    networks:
+      - hng-network
+
 volumes:
   nextcloud_data:
-  hng-nginx-logs:
 
 networks:
   hng-network:
-

@@ -1,9 +1,21 @@
-# Real-Time Anomaly Detection & Auto-Blocking System
+https://github.com/Nsix6/Nk_hng-project_3#Real-Time Anomaly Detection & Auto-Blocking System
 
 ## 🔗 Live Server
 
 * **Server IP:** http://98.84.7.0
-* *(Add dashboard URL here if applicable)*
+* **Metrics Dashboard:** Not implemented (logs + Slack used for monitoring)
+
+---
+
+## ⚠️ IMPORTANT (GRADING REQUIREMENT)
+
+Before running the system, ensure you pull the latest images:
+
+```
+docker compose pull && docker compose up -d
+```
+
+Failure to run this may result in outdated containers and affect grading.
 
 ---
 
@@ -32,7 +44,7 @@ It simulates a lightweight intrusion detection and response system without relyi
 
 * Nginx (log source)
 * Docker (Nextcloud + Nginx)
-* AWS EC2 (Ubuntu)
+* AWS EC2 (Ubuntu) minimum 2 vCPU, 2 GB RAM
 
 ---
 
@@ -51,8 +63,6 @@ The sliding window uses a **deque (double-ended queue)** to store request timest
 * **Global rate** → total requests in window
 * **Per-IP rate** → requests from a single IP
 
-This enables accurate real-time traffic analysis.
-
 ---
 
 ## 📊 Baseline (Learning Normal Traffic)
@@ -70,8 +80,6 @@ The system continuously learns what “normal traffic” looks like.
 * Recalculates periodically
 * Includes floor values to avoid zero errors
 
-This allows adaptive detection instead of hardcoded thresholds.
-
 ---
 
 ## 🚨 Detection Logic
@@ -80,7 +88,9 @@ Two independent rules are used:
 
 ### 1. Z-Score Detection
 
+```
 z = (current_rate - mean) / stddev
+```
 
 If:
 
@@ -91,7 +101,10 @@ If:
 ### 2. Multiplier Detection
 
 If:
+
+```
 current_rate > 5 × mean
+```
 
 → anomaly detected
 
@@ -107,13 +120,13 @@ If **either rule triggers**, the system flags an anomaly.
 
 When an IP exceeds thresholds:
 
+```
 iptables -I DOCKER-USER -s <IP> -j DROP
+```
 
 ---
 
 ### Why DOCKER-USER?
-
-Because:
 
 * Docker traffic flows through the FORWARD chain
 * DOCKER-USER is the correct interception point for container traffic
@@ -126,18 +139,23 @@ Each IP is blocked for **10 minutes**.
 
 After expiration:
 
+```
 iptables -D DOCKER-USER -s <IP> -j DROP
+```
 
 ---
 
 ## 🧾 Audit Logging
 
-The system logs all security actions:
+The system logs all security events in structured format:
 
-[BAN] <IP> at <timestamp>
-[UNBAN] <IP> at <timestamp>
+```
+{"event":"BAN","ip":"...","timestamp":...}
+{"event":"UNBAN","ip":"...","timestamp":...}
+{"event":"BASELINE_UPDATE","mean":...,"stddev":...}
+```
 
-This provides traceability for debugging and reporting.
+This enables traceability and easy debugging.
 
 ---
 
@@ -157,44 +175,66 @@ This enables real-time monitoring without watching the terminal.
 
 ### 1. Update system
 
+```
 sudo apt update
+```
 
 ---
 
 ### 2. Install dependencies
 
+```
 sudo apt install docker.io docker-compose python3 python3-pip -y
+```
 
 ---
 
 ### 3. Clone repository
 
+```
 git clone <your-repo-url>
 cd hng-project
+```
 
 ---
 
-### 4. Start services
+### 4. Pull latest images (REQUIRED)
 
-docker-compose up -d
+```
+docker compose pull
+```
 
 ---
 
-### 5. Install Python packages
+### 5. Start services
 
+```
+docker compose up -d
+```
+
+---
+
+### 6. Install Python packages
+
+```
 pip3 install requests python-dotenv
+```
 
 ---
 
-### 6. Run detector
+### 7. Run detector
 
+```
 python3 detector/test_detector.py
+```
 
 ---
 
-### 7. Simulate attack
+### 8. Simulate attack
 
+```
 for i in {1..300}; do curl http://98.84.7.0 & done
+```
 
 ---
 
@@ -204,7 +244,7 @@ To generate the baseline graph:
 
 * Log mean values over time
 * Plot using Excel or Google Sheets
-* Show at least two different traffic periods
+* Ensure at least two distinct traffic conditions (normal vs spike)
 
 ---
 
@@ -219,11 +259,10 @@ To generate the baseline graph:
 
 ## 🔗 Blog Post
 
-(Add your blog post link here)
+https://medium.com/p/f0ec318c258b?postPublishedType=initial
 
 ---
 
 ## 📦 Repository
 
-(Add your public GitHub repository link here)
-
+https://github.com/Nsix6/Nk_hng-project_3
