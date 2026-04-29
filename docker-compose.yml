@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  nextcloud:
+    image: kefaslungu/hng-nextcloud
+    container_name: nextcloud
+    restart: always
+    volumes:
+      - nextcloud_data:/var/www/html
+    networks:
+      - hng-network
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - type: bind
+        source: ./nginx/logs
+        target: /var/log/nginx
+    depends_on:
+      - nextcloud
+    networks:
+      - hng-network
+
+volumes:
+  nextcloud_data:
+  hng-nginx-logs:
+
+networks:
+  hng-network:
+
