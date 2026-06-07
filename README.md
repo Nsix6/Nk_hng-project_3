@@ -5,9 +5,6 @@ https://github.com/Nsix6/Nk_hng-project_3#Real-Time Anomaly Detection & Auto-Blo
 * **Server IP:** http://98.84.7.0
 * **Metrics Dashboard:** Not implemented (logs + Slack used for monitoring)
 
----
-
-## ⚠️ IMPORTANT (GRADING REQUIREMENT)
 
 Before running the system, ensure you pull the latest images:
 
